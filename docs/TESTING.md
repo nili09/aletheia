@@ -9,7 +9,7 @@ Accuracy is priority zero, so tests come before features. A feature is not done 
 | Engine unit and reference tests | Vitest | `packages/engine/test` | `npm test -w @aletheia/engine` |
 | Birth inputs (places, zones, India's clocks) | Vitest | `packages/birth/test` | `npm test -w @aletheia/birth` |
 | Web unit tests | Vitest | `apps/web/src/**/*.test.ts(x)` | `npm test -w @aletheia/web` |
-| Phone screenshots and Truth screen | Playwright (iPhone 13 on WebKit, Pixel 7 on Chromium) | `apps/web/e2e` | `npm run e2e` |
+| Phone screenshots, Truth and Vedhashala | Playwright (iPhone 13 on WebKit, Pixel 7 on Chromium) | `apps/web/e2e` | `npm run e2e` |
 
 `npm test` at the root runs every Vitest suite. `npm run e2e` builds the app, serves the production build with `vite preview`, and writes screenshots to `docs/screenshots/`.
 
@@ -53,6 +53,7 @@ Fixtures live in `packages/engine/test/fixtures/`, each recording its source, qu
 | `ayanamsa.test.ts` | IAE 1989 p. 556 | Lahiri at 1956-03-21 0h TT | 0.01″ | 0.008″ (IAU 1980 vs 2000B nutation) |
 | `invariants.test.ts` | — | Ketu = Rahu + 180°; sidereal = tropical − ayanamsa; tithis 1…30 between new moons | 2 ulp of 360; 1e-9° | Pass (see exceptions) |
 | `coverage.test.ts` | `vendor/BUILD.json`, file headers | Shipped bytes; coverage; Moshier outside; every function throws without files | Exact | Pass |
+| `recurrence.test.ts` | Sidereal month, synodic month, sidereal year, Jupiter–Saturn synodic period | Measured intervals between occurrences of the same event signature; neighbours one period either side; the window searched | Each period within its known bounds | Pass |
 | `panchang.test.ts` | Drik Panchang, 12 days 1990–2024, New Delhi, Ujjain, Chennai, Mumbai | Sunrise, sunset; end of every tithi, nakṣatra, yoga, karaṇa of the day; Rāhu kāla, Yamagaṇḍa, Gulika, abhijit; months; Śaka year | 90 s (Drik shows minutes; coordinates and elevation may differ) | Sunrise/sunset worst 36 s; tithi 87 s; karaṇa 88 s; nakṣatra 65 s; day portions 33 s; months and years all agree. **Fails: yoga worst 135 s** (see below) |
 | `panchang.test.ts` | Definition; BPHS 3.66–69; SS 12.78–79; SS 2.67 | Limbs tile the day; each boundary crosses its multiple within ±0.5 s; day eighths and lords; horā order; adhika Jyeṣṭha 2026 | Exact | Pass |
 | `vargas.test.ts` | BPHS 6.5–33; BJ 1.4, 1.6, 1.7, 1.11 | Every varga rule; D9 = pada at 100 000 longitudes; D60 worked by hand; boundaries ±1e-9° | Exact | Pass |

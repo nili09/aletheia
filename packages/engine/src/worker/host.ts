@@ -148,6 +148,18 @@ export class EngineHost {
         // Each event carries its own re-check (the crossing within ±0.5 s) and its UTC time.
         return found.map((e) => ({ ...e, check: engine.verifyEvent(e, settings), unixMs: engine.unixMs(e.instant) })) as R;
       }
+      case 'recurrence': {
+        const { event, settings } = params as Params<'recurrence'>;
+        return engine.recurrence(event, settings) as R;
+      }
+      case 'unixMs': {
+        const { jdTT } = params as Params<'unixMs'>;
+        return jdTT.map((t) => engine.unixMs(engine.instant({ jdTT: t }))) as R;
+      }
+      case 'instant': {
+        const { time } = params as Params<'instant'>;
+        return engine.instant(time) as R;
+      }
       case 'horizonsCheck': {
         if (!this.resources.horizonsFixture) throw new Error('no Horizons fixture available');
         this.fixture ??= this.resources.horizonsFixture();

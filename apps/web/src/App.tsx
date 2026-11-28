@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { NowScreen } from './now/NowScreen.tsx';
+import { Vedhashala } from './sky/Vedhashala.tsx';
 
 // Truth, Charts and the engine behind them load only when opened.
 const TruthScreen = lazy(() => import('./truth/TruthScreen.tsx'));
@@ -42,7 +42,7 @@ export function App() {
     setScreen('charts');
   }, []);
 
-  if (screen === 'now') return <NowScreen onOpenTruth={() => open('truth')} onOpenCharts={() => open('charts')} />;
+  if (screen === 'now') return <Vedhashala onOpenTruth={() => open('truth')} onOpenCharts={() => open('charts')} />;
   return (
     <Suspense fallback={<main className="page" aria-busy="true" />}>
       {screen === 'truth' && <TruthScreen onClose={back} />}

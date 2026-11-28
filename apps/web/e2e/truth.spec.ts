@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { Engine, EPHE_FILES } from '@aletheia/engine';
 import { GRAHA_NAMES, GRAHA_ORDER, inSign } from '../src/truth/format.ts';
+import { LONG_PRESS_MS } from '../src/now/useLongPress.ts';
 
 const screenshotDir = fileURLToPath(new URL('../../../docs/screenshots/', import.meta.url));
 const FROZEN = new Date('2026-10-02T21:07:42+05:30');
@@ -44,11 +45,13 @@ test('Truth opens on a long press of the ring, live and traceable', async ({ pag
   await page.clock.runFor(1000);
   await expect(page.getByRole('heading', { name: 'Truth' })).toHaveCount(0);
 
-  // Holding for the long-press time opens Truth.
+  // Holding for the long-press time opens Truth. The clock is pinned one long press before
+  // the frozen instant, so the press fires exactly on it and Truth mounts reading that
+  // second: its own tick is a second away and the creep below never reaches it.
+  await page.clock.pauseAt(FROZEN.getTime() - LONG_PRESS_MS);
   await page.mouse.down();
-  await page.clock.runFor(700);
+  await page.clock.runFor(LONG_PRESS_MS);
   await page.mouse.up();
-  await page.clock.pauseAt(FROZEN);
   const heading = page.getByRole('heading', { name: 'Truth', level: 1 });
   let crept = 0;
   await expect(async () => {

@@ -5,6 +5,7 @@
 import type { Ayanamsa } from '../ayanamsa.ts';
 import type { LunarEclipse, SolarEclipse } from '../eclipses.ts';
 import type { AstroEvent, EventCheck, EventKind } from '../events/events.ts';
+import type { Recurrence } from '../events/recurrence.ts';
 import type { Graha, GrahaPosition } from '../grahas.ts';
 import type { Houses, Place } from '../houses.ts';
 import type { RiseConvention, RiseSet, RisingBody } from '../riseset.ts';
@@ -45,6 +46,11 @@ export interface Methods {
   yogataras: { params: { time: TimeInput; mode: number }; result: Array<Yogatara & { position: FixedStar }> };
   events: { params: { start: TimeInput; end: TimeInput; kinds?: EventKind[]; grahas?: Graha[]; settings: Settings }; result: AstroEvent[] };
   nextEvents: { params: { time: TimeInput; count: number; kinds?: EventKind[]; grahas?: Graha[]; settings: Settings }; result: Array<AstroEvent & { check: EventCheck; unixMs: number }> };
+  recurrence: { params: { event: AstroEvent; settings: Settings }; result: Recurrence };
+  /** Civil time of instants the engine returned, with leap seconds; the main thread has no swe. */
+  unixMs: { params: { jdTT: number[] }; result: number[] };
+  /** The Julian days of a civil instant, so the main thread never converts a time itself. */
+  instant: { params: { time: TimeInput }; result: Instant };
   horizonsCheck: { params: Record<string, never>; result: HorizonsReport };
   panchang: { params: { time: TimeInput; place: Place; settings: JyotishSettings }; result: Panchang };
   kundali: { params: { time: TimeInput; place: Place; settings: JyotishSettings }; result: Kundali };

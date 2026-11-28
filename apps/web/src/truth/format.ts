@@ -79,15 +79,17 @@ export function tithiName(t: number): string {
  */
 export function describeEvents(group: readonly AstroEvent[]): string {
   const parts: string[] = [];
-  const ingress = new Map<Graha, { sign?: number; pada?: number; retro: boolean }>();
+  const ingress = new Map<Graha, { sign?: number; nakshatra?: number; pada?: number; retro: boolean }>();
   let newOrFull = '';
   for (const e of group) {
     switch (e.kind) {
       case 'sign-ingress':
+      case 'nakshatra-ingress':
       case 'pada-ingress': {
         const g = ingress.get(e.graha) ?? { retro: e.motion === 'retrograde' };
         if (e.kind === 'sign-ingress') g.sign = e.entered;
-        else g.pada = e.entered;
+        else if (e.kind === 'pada-ingress') g.pada = e.entered;
+        else g.nakshatra = e.entered;
         ingress.set(e.graha, g);
         break;
       }
@@ -109,15 +111,16 @@ export function describeEvents(group: readonly AstroEvent[]): string {
       case 'tithi':
         parts.push(`${tithiName(e.tithi)} begins`);
         break;
-      case 'nakshatra-ingress':
-        break; // implied by pada 1 of the new nakṣatra
     }
   }
   const sankranti = group.some((e) => e.kind === 'sankranti');
   for (const [graha, g] of ingress) {
     const what: string[] = [];
     if (g.sign !== undefined && !(graha === 'sun' && sankranti)) what.push(RASHIS[g.sign]!);
+    // The pada says the nakṣatra too; without it, name the nakṣatra on its own. A feed that
+    // filters padas out (the density dial does) would otherwise leave nothing to read.
     if (g.pada !== undefined) what.push(`${NAKSHATRAS[Math.floor(g.pada / 4)]} ${(g.pada % 4) + 1}`);
+    else if (g.nakshatra !== undefined) what.push(`${NAKSHATRAS[g.nakshatra]}`);
     if (what.length) parts.unshift(`${GRAHA_NAMES[graha].sa}${g.retro ? ' ℞' : ''} enters ${what.join(' · ')}`);
   }
   if (newOrFull) parts.unshift(newOrFull);

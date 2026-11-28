@@ -10,6 +10,7 @@
 import { ayanamsa, DEFAULT_AYANAMSA, assertAyanamsaMode, type Ayanamsa } from './ayanamsa.ts';
 import { nextLunarEclipse, nextSolarEclipse, type LunarEclipse, type SolarEclipse } from './eclipses.ts';
 import { findEvents, verifyEvent, type AstroEvent, type EventCheck, type EventKind } from './events/events.ts';
+import { recurrenceOf, type Recurrence } from './events/recurrence.ts';
 import { GRAHAS, grahaPosition, type Graha, type GrahaPosition, type NodeKind } from './grahas.ts';
 import { DEFAULT_HOUSE_SYSTEM, houses, type Houses, type HouseSystem, type Place } from './houses.ts';
 import { DEFAULT_RISE_CONVENTION, nextRiseSet, type RiseConvention, type RiseSet, type RisingBody } from './riseset.ts';
@@ -155,6 +156,12 @@ export class Engine {
   verifyEvent(e: AstroEvent, s: Pick<Settings, 'ayanamsa' | 'node'> = DEFAULT_SETTINGS): EventCheck {
     this.prepare({ jdTT: e.instant.jdTT }, s.ayanamsa);
     return verifyEvent(this.swe, s.node, e);
+  }
+
+  /** How often an event of this kind recurs, measured around it (src/events/recurrence.ts). */
+  recurrence(e: AstroEvent, s: Pick<Settings, 'ayanamsa' | 'node'> = DEFAULT_SETTINGS): Recurrence {
+    this.prepare({ jdTT: e.instant.jdTT }, s.ayanamsa);
+    return recurrenceOf(this.swe, s.node, e);
   }
 
   // ---------- jyotish ----------

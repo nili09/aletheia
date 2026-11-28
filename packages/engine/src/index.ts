@@ -23,6 +23,8 @@ export { YOGATARAS, YOGATARAS_STATUS } from './stars.ts';
 export type { FixedStar, Yogatara } from './stars.ts';
 export { EVENT_KINDS } from './events/events.ts';
 export type { AstroEvent, ConjunctionEvent, EventCheck, EventKind, IngressEvent, StationEvent, TithiEvent } from './events/events.ts';
+export { recurrenceOf, signatureOf, SEARCH_CAP_DAYS } from './events/recurrence.ts';
+export type { Recurrence } from './events/recurrence.ts';
 export { brent, findCrossing, findCrossings, wrap180, SECOND } from './events/roots.ts';
 export type { CrossingOptions } from './events/roots.ts';
 export { NAKSHATRAS, RASHIS, nakshatraPada, signIndex } from './zodiac.ts';

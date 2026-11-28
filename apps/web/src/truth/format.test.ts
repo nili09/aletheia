@@ -68,3 +68,24 @@ describe('events', () => {
     expect(groupByInstant([e(1), e(1), e(2)]).map((g) => g.length)).toEqual([2, 1]);
   });
 });
+
+describe('describing a nakṣatra ingress without its pada', () => {
+  const at = { jdTT: 2_461_000, jdUT: 2_461_000, deltaTSeconds: 0, ephemeris: 'swiss', precision: 'full' } as never;
+
+  it('names the nakṣatra when the pada event is filtered out', () => {
+    const line = describeEvents([
+      { kind: 'nakshatra-ingress', graha: 'moon', entered: 3, left: 2, boundary: 40, motion: 'direct', instant: at },
+    ] as never);
+    expect(line).toContain('Candra');
+    expect(line).toContain('Rohiṇī');
+  });
+
+  it('still prefers the pada when both are present, as on Truth', () => {
+    const line = describeEvents([
+      { kind: 'nakshatra-ingress', graha: 'moon', entered: 3, left: 2, boundary: 40, motion: 'direct', instant: at },
+      { kind: 'pada-ingress', graha: 'moon', entered: 12, left: 11, boundary: 40, motion: 'direct', instant: at },
+    ] as never);
+    expect(line).toContain('Rohiṇī 1');
+    expect(line.match(/Rohiṇī/g)).toHaveLength(1);
+  });
+});
