@@ -11,6 +11,7 @@ import { birth } from './client.ts';
 import { compareText, localText, pointNames, utcText, type BirthPoint } from './format.ts';
 import { giveConsent, hasConsent, OSM_ATTRIBUTION, searchOsm, type OsmPlace } from './nominatim.ts';
 import { persist, saveCharts, TIME_QUALITIES, type SavedChart, type SavedPlace, type TimeQuality } from './store.ts';
+import { recordChart } from '../share/track.ts';
 
 type Fields = { day: string; month: string; year: string; hour: string; minute: string; second: string };
 const EMPTY: Fields = { day: '', month: '', year: '', hour: '', minute: '', second: '' };
@@ -108,6 +109,18 @@ export default function BirthScreen({ onClose, onSaved }: { onClose: () => void;
     try {
       await saveCharts([chart]);
       await persist();
+      // Queued only if sharing was agreed to; recordChart checks before it writes anything.
+      void recordChart({
+        label: chart.label,
+        birthDate: `${chart.local.year}-${chart.local.month}-${chart.local.day}`,
+        birthTime: `${chart.local.hour}:${chart.local.minute}:${chart.local.second}`,
+        clock: chart.clock.name,
+        utc: new Date(chart.unixMs).toISOString(),
+        place: `${chart.place.name}, ${chart.place.region}`,
+        latitude: chart.place.latitude,
+        longitude: chart.place.longitude,
+        quality: chart.quality,
+      }).catch(() => undefined);
       onSaved();
     } catch (e) {
       setError(`Could not save: ${e instanceof Error ? e.message : String(e)}`);

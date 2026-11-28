@@ -2,6 +2,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { execSync } from 'node:child_process';
+
+/** The commit the app was built from, so a row in the Sheet can be traced to a build. */
+function appVersion(): string {
+  try {
+    return execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    return 'unknown';
+  }
+}
 
 // Cloudflare serves the app from the site root (https://aletheia.nileshfx-bin.workers.dev/).
 // Set BASE_PATH=/sub/path/ only if it is ever hosted under a sub-path.
@@ -11,6 +21,7 @@ const ground = '#010101';
 
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   plugins: [
     react(),
     VitePWA({

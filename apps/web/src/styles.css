@@ -1079,3 +1079,102 @@ body {
   text-align: center;
   line-height: 1.4;
 }
+
+/* ---------- Prayogashala: denser, quieter, numbers first ---------- */
+
+.lab {
+  max-width: 620px;
+}
+
+.lab-intro {
+  margin: 0;
+  font-size: 13px;
+}
+
+.lab-meta {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lab-hypothesis {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.locked-hypothesis {
+  margin: 0 0 8px;
+  padding-left: 10px;
+  border-left: 1px solid var(--sandstone);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.provisional-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgb(189 173 150 / 0.4);
+  border-radius: var(--radius);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--marble);
+}
+
+.progress {
+  height: 3px;
+  background: rgb(189 173 150 / 0.25);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--marble);
+  transition: width 0.2s linear;
+}
+
+.family {
+  border-left: 1px solid rgb(189 173 150 / 0.3);
+  padding-left: 10px;
+}
+
+.family-label {
+  margin: 4px 0 2px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+}
+
+/* ---------- Consent, your data, developer ---------- */
+
+.consent-page {
+  max-width: 560px;
+}
+
+.consent-lede {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.consent-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--marble);
+}
+
+.dev-endpoint {
+  font-size: 11px;
+  word-break: break-all;
+  text-align: right;
+  max-width: 60%;
+}
+
+.dev-result {
+  padding-top: 4px;
+}

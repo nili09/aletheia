@@ -3,6 +3,7 @@
  * Nothing here leaves the device; export writes a file the owner saves themselves.
  */
 import type { LocalTime } from '@aletheia/birth';
+import { withStore } from '../db.ts';
 
 export const TIME_QUALITIES = {
   certificate: 'Birth certificate',
@@ -47,41 +48,14 @@ export interface SavedChart {
   updated: string;
 }
 
-const DB = 'aletheia';
-const STORE = 'charts';
-
-function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function tx<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T> | void): Promise<T | undefined> {
-  const db = await open();
-  return new Promise((resolve, reject) => {
-    const t = db.transaction(STORE, mode);
-    const req = run(t.objectStore(STORE));
-    t.oncomplete = () => {
-      db.close();
-      resolve(req ? req.result : undefined);
-    };
-    t.onerror = t.onabort = () => {
-      db.close();
-      reject(t.error);
-    };
-  });
-}
 
 export async function listCharts(): Promise<SavedChart[]> {
-  const all = ((await tx('readonly', (s) => s.getAll())) ?? []) as SavedChart[];
+  const all = ((await withStore('charts', 'readonly', (s) => s.getAll())) ?? []) as SavedChart[];
   return all.sort((a, b) => (a.created < b.created ? 1 : -1));
 }
 
 export async function saveCharts(charts: SavedChart[]): Promise<void> {
-  await tx('readwrite', (s) => {
+  await withStore('charts', 'readwrite', (s) => {
     for (const c of charts) s.put(c);
   });
 }

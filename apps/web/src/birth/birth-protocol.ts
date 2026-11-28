@@ -5,6 +5,8 @@ export interface BirthMethods {
   locate: { params: { latitude: number; longitude: number }; result: { zone: string; nearest: { place: IndexedPlace; km: number } } };
   resolve: { params: { local: LocalTime; place: BirthPlace }; result: TimeResolution };
   zoneInfo: { params: Record<string, never>; result: { tzdb: string; source: string } };
+  /** Latitude and longitude of every Indian place, pairwise, for the Chance Atlas. */
+  indiaCoordinates: { params: Record<string, never>; result: { coordinates: Float64Array; count: number; source: string } };
 }
 
 export interface BirthRequest {

@@ -9,6 +9,16 @@ apps/web/playwright-report/
 .DS_Store
 Thumbs.db
 
+# The Sheet endpoint and its token (docs/SETUP-SHEET.md). Never committed, even though the
+# repository is private: the built app carries them anyway, so git adds nothing but risk.
+.env
+.env.local
+apps/web/.env
+apps/web/.env.local
+
+# Generated at build time from the commit being deployed (apps/web/scripts/build-source-archive.mjs)
+apps/web/public/source/
+
 # Local toolchains (Emscripten SDK, Swiss Ephemeris sources): see docs/ENGINE.md
 .tools/
 .claude/

@@ -12,6 +12,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { DEFAULT_JYOTISH, DEFAULT_SETTINGS, nakshatraPada, YOGATARAS_STATUS, type GrahaPosition, type JyotishSettings, type Panchang, type Place, type Settings } from '@aletheia/engine';
 import { engine } from '../engine/client.ts';
+import { track } from '../share/track.ts';
 import { listCharts } from '../birth/store.ts';
 import { formatLongDate } from '../now/time.ts';
 import { useLongPress } from '../now/useLongPress.ts';
@@ -36,11 +37,13 @@ const PLACE: Place & { name: string } = { name: 'Ujjain', latitude: 23.1765, lon
 export interface VedhashalaProps {
   onOpenTruth: () => void;
   onOpenCharts: () => void;
+  onOpenLab: () => void;
+  onOpenData: () => void;
   /** A saved chart to mark the sky with, when the owner has turned My Sky on. */
   chart?: { label: string; unixMs: number; latitude: number; longitude: number } | null | undefined;
 }
 
-export function Vedhashala({ onOpenTruth, onOpenCharts, chart: given }: VedhashalaProps) {
+export function Vedhashala({ onOpenTruth, onOpenCharts, onOpenLab, onOpenData, chart: given }: VedhashalaProps) {
   const saved = useSavedChart();
   const chart = given ?? saved;
   const liveNow = useNow();
@@ -84,10 +87,19 @@ export function Vedhashala({ onOpenTruth, onOpenCharts, chart: given }: Vedhasha
 
   const { handlers, scrubbing } = useGesture({
     onSwipe: (direction) => {
-      if (direction === 'up') travel(1);
-      else if (direction === 'down') travel(-1);
-      else if (direction === 'left') setDoor((d) => (d === 'mantra' ? null : 'mantra'));
-      else setDoor((d) => (d === 'yantra' ? null : 'yantra'));
+      if (direction === 'up') {
+        track('swipe', 'up');
+        travel(1);
+      } else if (direction === 'down') {
+        track('swipe', 'down');
+        travel(-1);
+      } else if (direction === 'left') {
+        track('door', 'mantra');
+        setDoor((d) => (d === 'mantra' ? null : 'mantra'));
+      } else {
+        track('door', 'yantra');
+        setDoor((d) => (d === 'yantra' ? null : 'yantra'));
+      }
     },
     onScrub: (hours) => {
       // The first call of a scrub arrives with hours = 0: that fixes where it counts from.
@@ -149,6 +161,12 @@ export function Vedhashala({ onOpenTruth, onOpenCharts, chart: given }: Vedhasha
         )}
         <button type="button" className="control" onClick={onOpenCharts}>
           Charts
+        </button>
+        <button type="button" className="control" onClick={onOpenLab}>
+          Lab
+        </button>
+        <button type="button" className="control" onClick={onOpenData}>
+          Your data
         </button>
       </nav>
 

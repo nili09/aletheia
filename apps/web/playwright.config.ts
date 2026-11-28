@@ -15,6 +15,13 @@ export default defineConfig({
     timezoneId: 'Asia/Kolkata', // reproducible screenshots on any machine
     locale: 'en-IN',
     serviceWorkers: 'block', // screenshots must show the live build, never a cached shell
+    // Every spec but share.spec.ts starts past the consent question, answered "no", so the
+    // app under test shares nothing and no screen has to dismiss it. share.spec.ts clears
+    // this to test the question itself.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://localhost:${PORT}`, localStorage: [{ name: 'aletheia.share.consent', value: 'no' }] }],
+    },
   },
   projects: [
     { name: 'iphone-13', use: { ...devices['iPhone 13'] } }, // WebKit

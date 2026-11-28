@@ -6,6 +6,7 @@ import type { Ayanamsa } from '../ayanamsa.ts';
 import type { LunarEclipse, SolarEclipse } from '../eclipses.ts';
 import type { AstroEvent, EventCheck, EventKind } from '../events/events.ts';
 import type { Recurrence } from '../events/recurrence.ts';
+import type { AtlasCounts, AtlasRange } from '../jyotish/atlas.ts';
 import type { Graha, GrahaPosition } from '../grahas.ts';
 import type { Houses, Place } from '../houses.ts';
 import type { RiseConvention, RiseSet, RisingBody } from '../riseset.ts';
@@ -51,6 +52,13 @@ export interface Methods {
   unixMs: { params: { jdTT: number[] }; result: number[] };
   /** The Julian days of a civil instant, so the main thread never converts a time itself. */
   instant: { params: { time: TimeInput }; result: Instant };
+  /**
+   * The places the Atlas samples, given once as pairwise latitude and longitude. Sent
+   * separately because half a million of them must not ride along with every batch.
+   */
+  atlasPlaces: { params: { coordinates: Float64Array }; result: { count: number } };
+  /** One batch of the Chance Atlas; the caller batches so it can show progress. */
+  atlasBatch: { params: { seed: number; from: number; count: number; range?: AtlasRange; settings: Settings }; result: AtlasCounts };
   horizonsCheck: { params: Record<string, never>; result: HorizonsReport };
   panchang: { params: { time: TimeInput; place: Place; settings: JyotishSettings }; result: Panchang };
   kundali: { params: { time: TimeInput; place: Place; settings: JyotishSettings }; result: Kundali };

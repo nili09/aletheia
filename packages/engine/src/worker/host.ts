@@ -10,6 +10,7 @@
  * - A small LRU cache returns repeated requests without recomputing.
  */
 import { Engine, PLANET_FILES, STAR_FILE, type EpheFile } from '../engine.ts';
+import type { Place } from '../houses.ts';
 import { GRAHAS } from '../grahas.ts';
 import type { LoadOptions } from '../swe/swisseph.ts';
 import { compareWithHorizons, type HorizonsFixture } from '../verify/horizons.ts';
@@ -37,6 +38,8 @@ export class EngineHost {
   private readonly cache = new Map<string, unknown>();
   private queue: Promise<unknown> = Promise.resolve();
   private fixture: Promise<HorizonsFixture> | null = null;
+  /** The Chance Atlas's sampling frame, set once by atlasPlaces. */
+  private atlasPlaces: Place[] = [];
 
   constructor(private readonly resources: Resources) {}
 
@@ -48,6 +51,14 @@ export class EngineHost {
   }
 
   private async run<M extends Method>(method: M, params: Params<M>): Promise<{ result: Result<M>; cached: boolean }> {
+    // Half a million coordinates must never become a cache key.
+    if (method === 'atlasPlaces') {
+      const { coordinates } = params as Params<'atlasPlaces'>;
+      const places: Place[] = [];
+      for (let i = 0; i + 1 < coordinates.length; i += 2) places.push({ latitude: coordinates[i]!, longitude: coordinates[i + 1]!, altitude: 0 });
+      this.atlasPlaces = places;
+      return { result: { count: places.length } as Result<M>, cached: false };
+    }
     const key = `${method}:${JSON.stringify(params)}`;
     if (this.cache.has(key)) {
       const result = this.cache.get(key) as Result<M>;
@@ -159,6 +170,11 @@ export class EngineHost {
       case 'instant': {
         const { time } = params as Params<'instant'>;
         return engine.instant(time) as R;
+      }
+      case 'atlasBatch': {
+        const { seed, from, count, range, settings } = params as Params<'atlasBatch'>;
+        if (!this.atlasPlaces.length) throw new Error('atlasBatch: call atlasPlaces first');
+        return engine.atlasBatch({ seed, from, count, places: this.atlasPlaces, ...(range && { range }) }, settings) as R;
       }
       case 'horizonsCheck': {
         if (!this.resources.horizonsFixture) throw new Error('no Horizons fixture available');

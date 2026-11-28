@@ -36,6 +36,16 @@ const methods: { [M in keyof BirthMethods]: (p: BirthMethods[M]['params']) => Pr
   async resolve({ local, place }) {
     return resolveBirthTime(await zoneTable(), local, place);
   },
+  async indiaCoordinates() {
+    const index = await placeIndex();
+    const indian = index.places.filter((p) => p.region.country === 'IN');
+    const coordinates = new Float64Array(indian.length * 2);
+    for (let i = 0; i < indian.length; i++) {
+      coordinates[2 * i] = indian[i]!.latitude;
+      coordinates[2 * i + 1] = indian[i]!.longitude;
+    }
+    return { coordinates, count: indian.length, source: index.source };
+  },
   async zoneInfo() {
     const t = await zoneTable();
     return { tzdb: t.tzdb, source: t.source };

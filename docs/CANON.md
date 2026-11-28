@@ -138,3 +138,32 @@ Each is used with the default shown meanwhile.
 20. Between 15 May and 1 September 1942, Bengal: the Year Book implies Bengal time (+6:30) continued; the tzdb has IST. Both offered, Bengal time first.
 21. Before 1906, local mean time is offered first and Madras railway time second. Right order for home births?
 22. Karachi, Lahore, Dhaka, Rangoon and Colombo before 1947: their own tzdb zones are used; India's clock history is not applied (Prasad: Karachi kept its local time).
+
+## The Chance Atlas definitions (2026-11-28)
+
+The thirteen conditions Prayogashala measures (`packages/engine/src/jyotish/yogas.ts`).
+These are **not** canon rows and none of the open decisions above is touched by them.
+
+None of these is defined by a verse in the four texts Aletheia consults that has been
+transcribed into `verses.json`. Gajakesarī, Kemadruma, the Pañca Mahāpuruṣa yogas,
+Budhāditya and Nīcabhaṅga are given in BPHS's yoga chapters and in Bṛhajjātaka 11, neither
+yet transcribed. Maṅgala doṣa and Kāla Sarpa are in none of the four at all — they belong to
+later marriage and muhūrta literature and to modern formulation respectively.
+
+So every definition is marked **unsourced** in the code and on screen, and each states in
+full the reading it uses. A prevalence is only ever a prevalence under its definition.
+
+| Condition | Reading used | Why it is read this way |
+|---|---|---|
+| Maṅgala doṣa, from the lagna | Mars in the 1st, 2nd, 4th, 7th, 8th or 12th from the lagna | The commonest single-reference reading |
+| Maṅgala doṣa, three references | The same houses from the lagna, the Moon **or** Venus | The stricter reading in common use |
+| Maṅgala doṣa, cancellations applied | As from the lagna, unless Mars is in its own sign, mūlatrikoṇa or exaltation, or shares a sign with Jupiter | Handbooks differ widely on the cancellations; these are stated in full rather than implied |
+| Gajakesarī | Jupiter in a kendra from the Moon | — |
+| Kemadruma | No graha other than the Sun, Rahu and Ketu in the 2nd or 12th from the Moon | Whether the Sun counts is itself disputed; it is excluded here |
+| Pañca Mahāpuruṣa (×5) | The planet in its own or exaltation sign, and in a kendra from the lagna | Measured as five separate definitions, one per planet |
+| Budhāditya | The Sun and Mercury in one sign | — |
+| Nīcabhaṅga Rāja yoga | A planet debilitated, and the lord of its sign or the lord of its exaltation sign in a kendra from the lagna or the Moon | Two of the many cancellation conditions; the rest are not applied |
+| Kāla Sarpa | All seven planets inside the half of the zodiac from Rahu to Ketu | — |
+
+Three readings of Maṅgala doṣa are measured separately on purpose. The spread between them
+is the finding: the reading decides the answer far more than the chart does.

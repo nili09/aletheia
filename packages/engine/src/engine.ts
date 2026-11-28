@@ -22,6 +22,9 @@ import { kundali, type Kundali } from './jyotish/kundali.ts';
 import { panchang, type Panchang } from './jyotish/panchang.ts';
 import { DEFAULT_JYOTISH, type JyotishSettings } from './jyotish/settings.ts';
 import { sensitivity, type Sensitivity } from './jyotish/sensitivity.ts';
+import { sampleFor, type AtlasCounts, type AtlasRange, DEFAULT_RANGE } from './jyotish/atlas.ts';
+import { evaluateYogas, ATLAS_YOGAS, type YogaChart } from './jyotish/yogas.ts';
+import { signOf } from './jyotish/core.ts';
 
 export const PLANET_FILES = ['sepl_18.se1', 'semo_18.se1'] as const;
 export const STAR_FILE = 'sefstars.txt';
@@ -156,6 +159,39 @@ export class Engine {
   verifyEvent(e: AstroEvent, s: Pick<Settings, 'ayanamsa' | 'node'> = DEFAULT_SETTINGS): EventCheck {
     this.prepare({ jdTT: e.instant.jdTT }, s.ayanamsa);
     return verifyEvent(this.swe, s.node, e);
+  }
+
+  /**
+   * One batch of the Chance Atlas: charts `from` .. `from + count − 1` of the run with this
+   * seed, tested against every definition in ATLAS_YOGAS.
+   *
+   * Only the nine longitudes and the ascendant are computed — no dashas, no strength, no
+   * vargas — because a hundred thousand charts cannot afford them and no yoga here needs
+   * them. The caller batches and shows progress; the numbers do not depend on how it does.
+   */
+  atlasBatch(
+    params: { seed: number; from: number; count: number; places: readonly Place[]; range?: AtlasRange },
+    s: Pick<Settings, 'ayanamsa' | 'node' | 'houseSystem'> = DEFAULT_SETTINGS,
+  ): AtlasCounts {
+    const { seed, from, count, places } = params;
+    if (!Number.isInteger(from) || from < 0) throw new RangeError(`atlasBatch: from must be a non-negative integer, got ${from}`);
+    if (!Number.isInteger(count) || count < 1) throw new RangeError(`atlasBatch: count must be a positive integer, got ${count}`);
+    const range = params.range ?? DEFAULT_RANGE;
+    const counts = Array.from({ length: ATLAS_YOGAS.length }, () => 0);
+
+    for (let i = from; i < from + count; i++) {
+      const sample = sampleFor(seed, i, places, range);
+      const t = { unixMs: sample.unixMs };
+      const positions = this.positions(t, s);
+      const houses = this.houses(t, sample.place, s);
+      const longitudes = {} as Record<Graha, number>;
+      for (const p of positions) longitudes[p.graha] = p.sidereal.longitude;
+      const chart: YogaChart = { lagna: signOf(houses.ascendant.sidereal), longitudes };
+      const held = evaluateYogas(chart);
+      for (let k = 0; k < held.length; k++) if (held[k]) counts[k]!++;
+    }
+
+    return { seed, n: count, counts, range };
   }
 
   /** How often an event of this kind recurs, measured around it (src/events/recurrence.ts). */
